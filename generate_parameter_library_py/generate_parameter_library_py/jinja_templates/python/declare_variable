@@ -1,9 +1,10 @@
+{% set annotation = 'list' ~ type if type is string and type.startswith('[') and type.endswith(']') else type -%}
 {% if value|length -%}
-{% if type.startswith('[') and type.endswith(']') -%}
-{{name}} : list{{type}} = field(default_factory=lambda: {{value}})
+{% if type is string and type.startswith('[') and type.endswith(']') -%}
+{{name}} : {{annotation}} = field(default_factory=lambda: {{value}})
 {%else -%}
-{{name}} : {{type}} = {{value}}
+{{name}} : {{annotation}} = {{value}}
 {% endif -%}
 {% else -%}
-{{name}} = None
+{{name}} : {{annotation}} = None
 {% endif -%}

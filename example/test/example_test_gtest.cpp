@@ -29,11 +29,11 @@
 // Author: Denis Štogl
 //
 
+#include <memory>
+
 #include "generate_parameter_library_example/admittance_controller_parameters.hpp"
 #include "gtest/gtest.h"
 #include "rclcpp/rclcpp.hpp"
-
-#include <memory>
 
 class ExampleTest : public ::testing::Test {
  public:
@@ -64,6 +64,15 @@ TEST_F(ExampleTest, check_parameters) {
   ASSERT_EQ(params_.ft_sensor.filter_coefficient, 0.1);
 }
 
+TEST_F(ExampleTest, try_update_params) {
+  ASSERT_FALSE(param_listener_->try_update_params(params_));
+
+  const rclcpp ::Parameter new_param("interpolation_mode", "linear");
+  example_test_node_->set_parameter(new_param);
+  ASSERT_TRUE(param_listener_->try_update_params(params_));
+  ASSERT_EQ(params_.interpolation_mode, "linear");
+}
+
 TEST_F(ExampleTest, try_get_params) {
   ASSERT_TRUE(param_listener_->try_get_params(params_));
 
@@ -71,6 +80,18 @@ TEST_F(ExampleTest, try_get_params) {
   example_test_node_->set_parameter(new_param);
   ASSERT_TRUE(param_listener_->try_get_params(params_));
   ASSERT_EQ(params_.interpolation_mode, "linear");
+}
+
+TEST_F(ExampleTest, update_unrelated_param) {
+  ASSERT_TRUE(param_listener_->try_get_params(params_));
+
+  // if some unrelated parameter is updated, the params_ should not be
+  // updated/considered as old
+  example_test_node_->declare_parameter("some_other_parameter", 42);
+  ASSERT_FALSE(param_listener_->is_old(params_));
+  const rclcpp ::Parameter new_param("some_other_parameter", 43);
+  example_test_node_->set_parameter(new_param);
+  ASSERT_FALSE(param_listener_->is_old(params_));
 }
 
 int main(int argc, char** argv) {

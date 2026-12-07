@@ -1,4 +1,5 @@
 // Copyright 2025 Forssea Robotics
+// All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are met:
@@ -10,7 +11,7 @@
 //      notice, this list of conditions and the following disclaimer in the
 //      documentation and/or other materials provided with the distribution.
 //
-//    * Neither the name of Forssea Robotics nor the names of its
+//    * Neither the name of the Forssea Robotics nor the names of its
 //      contributors may be used to endorse or promote products derived from
 //      this software without specific prior written permission.
 //
@@ -28,6 +29,8 @@
 
 #pragma once
 
+#include <memory>
+
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_components/register_node_macro.hpp>
 
@@ -37,7 +40,8 @@ namespace admittance_controller {
 
 class MinimalPublisher : public rclcpp::Node {
  public:
-  MinimalPublisher(const rclcpp::NodeOptions& options = rclcpp::NodeOptions());
+  explicit MinimalPublisher(
+      const rclcpp::NodeOptions& options = rclcpp::NodeOptions());
 
  private:
   void timer_callback();

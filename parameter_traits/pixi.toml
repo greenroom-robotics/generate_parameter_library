@@ -1,5 +1,0 @@
-[package]
-name = "parameter_traits"
-version = "10.1.0"
-description = "Functions and types for rclcpp::Parameter"
-license = "BSD-3-Clause"

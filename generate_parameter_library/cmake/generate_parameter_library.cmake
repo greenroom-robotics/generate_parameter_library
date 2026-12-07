@@ -49,8 +49,6 @@ macro(generate_parameter_library LIB_NAME YAML_FILE)
 
     # Copy the header file into the include directory
     file(COPY ${IN_VALIDATE_HEADER} DESTINATION ${LIB_INCLUDE_DIR})
-    # necessary so that #include <param_file.hpp> can be used in the local package (deprecated)
-    file(COPY ${IN_VALIDATE_HEADER} DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/include)
   endif()
 
   # Set the yaml file parameter to be relative to the current source dir
@@ -68,23 +66,9 @@ macro(generate_parameter_library LIB_NAME YAML_FILE)
     "Running `${generate_parameter_library_cpp_BIN} ${PARAM_HEADER_FILE} ${YAML_FILE_PATH} ${VALIDATE_HEADER_FILENAME}`"
     VERBATIM
   )
-  # necessary so that #include <param_file.hpp> can be used in the local package (deprecated)
-  set(LOCAL_PARAM_HEADER_FILE ${CMAKE_CURRENT_BINARY_DIR}/include/${LIB_NAME}.hpp)
-  add_custom_command(
-    OUTPUT ${LOCAL_PARAM_HEADER_FILE}
-    COMMAND ${CMAKE_COMMAND} -E echo "#pragma message(\"#include \\\"${LIB_NAME}.hpp\\\" is deprecated. \
-Use #include <${PROJECT_NAME}/${LIB_NAME}.hpp> instead.\")" >> ${LOCAL_PARAM_HEADER_FILE}
-    COMMAND ${CMAKE_COMMAND} -E cat ${LOCAL_PARAM_HEADER_FILE} ${PARAM_HEADER_FILE} > ${LOCAL_PARAM_HEADER_FILE}.tmp
-    COMMAND ${CMAKE_COMMAND} -E copy ${LOCAL_PARAM_HEADER_FILE}.tmp ${LOCAL_PARAM_HEADER_FILE}
-    COMMAND ${CMAKE_COMMAND} -E remove ${LOCAL_PARAM_HEADER_FILE}.tmp
-    DEPENDS ${PARAM_HEADER_FILE}
-    COMMENT
-    "Creating deprecated header file ${LOCAL_PARAM_HEADER_FILE}"
-    VERBATIM
-  )
 
   # Create the library target
-  add_library(${LIB_NAME} INTERFACE ${PARAM_HEADER_FILE} ${VALIDATE_HEADER} ${LOCAL_PARAM_HEADER_FILE})
+  add_library(${LIB_NAME} INTERFACE ${PARAM_HEADER_FILE} ${VALIDATE_HEADER})
   target_include_directories(${LIB_NAME} INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
     $<INSTALL_INTERFACE:include>
@@ -92,15 +76,24 @@ Use #include <${PROJECT_NAME}/${LIB_NAME}.hpp> instead.\")" >> ${LOCAL_PARAM_HEA
   set_target_properties(${LIB_NAME} PROPERTIES LINKER_LANGUAGE CXX)
   target_link_libraries(${LIB_NAME} INTERFACE
     fmt::fmt
-    parameter_traits::parameter_traits
     rclcpp::rclcpp
     rclcpp_lifecycle::rclcpp_lifecycle
     rsl::rsl
     tcb_span::tcb_span
-    tl_expected::tl_expected
+    tl::expected
   )
   install(DIRECTORY ${LIB_INCLUDE_DIR} DESTINATION include)
-  ament_export_dependencies(fmt parameter_traits rclcpp rclcpp_lifecycle rsl tcb_span tl_expected)
+  # Install the definition, so that tools such as generate_parameter_library_validate
+  # find it in binary and underlay installs, where the source tree is not available.
+  # The real path, as install(FILES) would install a symlinked definition as a dangling link
+  get_filename_component(PARAM_DEFINITION_FILE ${YAML_FILE_PATH} REALPATH)
+  install(FILES ${PARAM_DEFINITION_FILE}
+    DESTINATION share/${PROJECT_NAME}/parameter_definitions
+    RENAME ${LIB_NAME}.yaml)
+  ament_export_dependencies(
+    fmt rclcpp rclcpp_lifecycle rsl tcb_span
+    tl-expected
+  )
 endmacro()
 
 
@@ -118,30 +111,36 @@ function(generate_parameter_module LIB_NAME YAML_FILE)
   # Set the yaml file parameter to be relative to the current source dir
   set(YAML_FILE ${CMAKE_CURRENT_SOURCE_DIR}/${YAML_FILE})
 
-  set(LIB_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/include/${PROJECT_NAME})
-  file(MAKE_DIRECTORY ${LIB_INCLUDE_DIR})
+  # Create a build-local output directory for the generated Python module
+  set(PY_BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR}/generate_parameter_module_temp)
+  file(MAKE_DIRECTORY ${PY_BUILD_DIR})
 
   find_package(ament_cmake_python)
   ament_get_python_install_dir(python_install_dir)
-  set(PARAM_HEADER_FILE ${CMAKE_INSTALL_PREFIX}/${python_install_dir}/${PROJECT_NAME}/${LIB_NAME}.py)
 
-  # Generate the module for the python
+  # Generate into the build tree, not into CMAKE_INSTALL_PREFIX
+  set(PARAM_HEADER_FILE ${PY_BUILD_DIR}/${LIB_NAME}.py)
+
+  # Generate the module for Python
   add_custom_command(
           OUTPUT ${PARAM_HEADER_FILE}
           COMMAND ${generate_parameter_library_python_BIN} ${PARAM_HEADER_FILE} ${YAML_FILE} ${VALIDATE_HEADER_FILENAME}
-          DEPENDS ${YAML_FILE} ${VALIDATE_HEADER}
+          DEPENDS ${YAML_FILE}
           COMMENT
           "Running `${generate_parameter_library_python_BIN} ${PARAM_HEADER_FILE} ${YAML_FILE} ${VALIDATE_HEADER_FILENAME}`"
           VERBATIM
   )
 
   # Create the library target
-  add_library(${LIB_NAME} INTERFACE ${PARAM_HEADER_FILE} ${VALIDATE_HEADER})
-  target_include_directories(${LIB_NAME} INTERFACE
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
-      $<INSTALL_INTERFACE:include>
-  )
+  add_library(${LIB_NAME} INTERFACE ${PARAM_HEADER_FILE})
 
+  # Install the generated module into the Python site-packages dir
+  install(FILES ${PARAM_HEADER_FILE} DESTINATION ${CMAKE_INSTALL_PREFIX}/${python_install_dir}/${PROJECT_NAME})
+  # Install the definition, see generate_parameter_library()
+  get_filename_component(PARAM_DEFINITION_FILE ${YAML_FILE} REALPATH)
+  install(FILES ${PARAM_DEFINITION_FILE}
+    DESTINATION share/${PROJECT_NAME}/parameter_definitions
+    RENAME ${LIB_NAME}.yaml)
 endfunction()
 
 # create custom test function to pass yaml file into test main

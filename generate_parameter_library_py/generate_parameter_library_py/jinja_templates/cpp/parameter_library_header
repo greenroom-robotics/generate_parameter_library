@@ -12,7 +12,9 @@
 #include <rclcpp/logger.hpp>
 #include <set>
 #include <sstream>
+#include <stdexcept>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -20,8 +22,6 @@
 #include <fmt/core.h>
 #include <fmt/format.h>
 #include <fmt/ranges.h>
-
-#include <parameter_traits/parameter_traits.hpp>
 
 #include <rsl/static_string.hpp>
 #include <rsl/static_vector.hpp>
@@ -51,9 +51,6 @@ using rsl::gt_eq;
 using rsl::one_of;
 using rsl::to_parameter_result_msg;
 
-// temporarily needed for backwards compatibility for custom validators
-using namespace parameter_traits;
-
 template <typename T>
 [[nodiscard]] auto to_parameter_value(T value) {
     return rclcpp::ParameterValue(value);
@@ -72,6 +69,7 @@ template <typename T, size_t capacity>
 {%- filter indent(width=4) %}
 struct Params {
 {%- filter indent(width=4) %}
+{{enum_content-}}
 {{field_content-}}
 {{sub_struct_content-}}
 // for detecting if the parameter struct has been updated
@@ -79,6 +77,37 @@ rclcpp::Time __stamp;
 {% endfilter -%}
 };
 {%- endfilter %}
+{%- if enums|length %}
+
+    // string conversions of the enum parameters, which are string parameters
+    template <typename T>
+    [[nodiscard]] T from_string(std::string_view value);
+{% for enum in enums %}
+    [[nodiscard]] inline std::string to_string({{enum.lang_type}} value) {
+      switch (value) {
+{%- for enumerator in enum.enumerators %}
+        case {{enum.lang_type}}::{{enumerator.name}}:
+          return "{{enumerator.value}}";
+{%- endfor %}
+      }
+      throw std::invalid_argument("Invalid value of enum {{enum.lang_type}}");
+    }
+
+    template <>
+    [[nodiscard]] inline {{enum.lang_type}} from_string<{{enum.lang_type}}>(std::string_view value) {
+{%- for enumerator in enum.enumerators %}
+      if (value == "{{enumerator.value}}") {
+        return {{enum.lang_type}}::{{enumerator.name}};
+      }
+{%- endfor %}
+      throw std::invalid_argument(fmt::format("Invalid value '{}' of enum {{enum.lang_type}}", value));
+    }
+
+    [[nodiscard]] inline auto to_parameter_value({{enum.lang_type}} value) {
+      return rclcpp::ParameterValue(to_string(value));
+    }
+{% endfor %}
+{%- endif %}
 
 {%- filter indent(width=4) %}
 struct StackParams {
@@ -92,13 +121,8 @@ struct StackParams {
   class ParamListener{
   public:
     // throws rclcpp::exceptions::InvalidParameterValueException on initialization if invalid parameter are loaded
-    ParamListener(rclcpp::Node::SharedPtr node, std::string const& prefix = "")
-    : ParamListener(node->get_node_parameters_interface(), node->get_logger(), prefix) {}
-
-    ParamListener(rclcpp::Node* node, std::string const& prefix = "")
-    : ParamListener(node->get_node_parameters_interface(), node->get_logger(), prefix) {}
-
-    ParamListener(rclcpp_lifecycle::LifecycleNode::SharedPtr node, std::string const& prefix = "")
+    template <typename NodeT>
+    ParamListener(NodeT node, std::string const& prefix = "")
     : ParamListener(node->get_node_parameters_interface(), node->get_logger(), prefix) {}
 
     ParamListener(const std::shared_ptr<rclcpp::node_interfaces::NodeParametersInterface>& parameters_interface,
@@ -108,9 +132,9 @@ struct StackParams {
     }
 
     ParamListener(const std::shared_ptr<rclcpp::node_interfaces::NodeParametersInterface>& parameters_interface,
-                  rclcpp::Logger logger, std::string const& prefix = "") {
-      logger_ = std::move(logger);
-      prefix_ = prefix;
+                  rclcpp::Logger logger, std::string const& prefix = "")
+    : prefix_{prefix},
+      logger_{std::move(logger)} {
       if (!prefix_.empty() && prefix_.back() != '.') {
         prefix_ += ".";
       }
@@ -127,6 +151,30 @@ struct StackParams {
       return params_;
     }
 
+    /**
+     * @brief Tries to update the parsed Params object
+     * @param params_in The Params object to update
+     * @return true if the Params object was updated, false if it was already up to date or the mutex could not be locked
+     * @note This function tries to lock the mutex without blocking, so it can be used in a RT loop
+     */
+    bool try_update_params(Params & params_in) const {
+      std::unique_lock<std::mutex> lock(mutex_, std::try_to_lock);
+      if (lock.owns_lock()) {
+        if (const bool is_old = params_in.__stamp != params_.__stamp; is_old) {
+          params_in = params_;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /**
+     * @brief Tries to get the current Params object
+     * @param params_in The Params object to fill with the current parameters
+     * @return true if mutex can be locked, false if mutex could not be locked
+     * @note The parameters are only filled, when the mutex can be locked and the params timestamp is different
+     * @note This function tries to lock the mutex without blocking, so it can be used in a RT loop
+     */
     bool try_get_params(Params & params_in) const {
       if (mutex_.try_lock()) {
         if (const bool is_old = params_in.__stamp != params_.__stamp; is_old) {
@@ -169,6 +217,7 @@ struct StackParams {
 
     rcl_interfaces::msg::SetParametersResult update(const std::vector<rclcpp::Parameter> &parameters) {
       auto updated_params = get_params();
+      bool any_param_updated = false;
 
       for (const auto &param: parameters) {
 {%- filter indent(width=8) %}
@@ -183,8 +232,13 @@ struct StackParams {
 {%- endfilter %}
       }
 {%- endif %}
-      updated_params.__stamp = clock_.now();
-      update_internal_params(updated_params);
+      if (any_param_updated) {
+        updated_params.__stamp = clock_.now();
+        update_internal_params(updated_params);
+        if (user_callback_) {
+          user_callback_(updated_params);
+        }
+      }
       return rsl::to_parameter_result_msg({});
     }
 
@@ -211,6 +265,15 @@ struct StackParams {
       update_internal_params(updated_params);
     }
 
+    using userParameterUpdateCB = std::function<void(const Params&)>;
+    void setUserCallback(const userParameterUpdateCB& callback){
+      user_callback_ = callback;
+    }
+
+    void clearUserCallback(){
+      user_callback_ = {};
+    }
+
     private:
       void update_internal_params(Params updated_params) {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -222,11 +285,9 @@ struct StackParams {
       rclcpp::Clock clock_;
       std::shared_ptr<rclcpp::node_interfaces::OnSetParametersCallbackHandle> handle_;
       std::shared_ptr<rclcpp::node_interfaces::NodeParametersInterface> parameters_interface_;
+      userParameterUpdateCB user_callback_;
 
-      // rclcpp::Logger cannot be default-constructed
-      // so we must provide a initialization here even though
-      // every one of our constructors initializes logger_
-      rclcpp::Logger logger_ = rclcpp::get_logger("{{namespace}}");
+      rclcpp::Logger logger_;
       std::mutex mutable mutex_;
   };
 
