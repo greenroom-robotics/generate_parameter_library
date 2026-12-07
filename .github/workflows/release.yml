@@ -11,7 +11,8 @@ on:
           - generate_parameter_library
           - generate_parameter_library_py
           - generate_parameter_library_rs
-          - parameter_traits
+          - generate_parameter_library_runtime_cpp
+          - generate_parameter_library_runtime_py
 
 concurrency: release
 

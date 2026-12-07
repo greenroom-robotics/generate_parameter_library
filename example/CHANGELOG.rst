@@ -2,6 +2,64 @@
 Changelog for package generate_parameter_library_example
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+1.4.0 (2026-11-17)
+------------------
+* Install parameter definitions to share/<package>/parameter_definitions (`#419 <https://github.com/ros-tooling/generate_parameter_library/issues/419>`_)
+* Contributors: Christoph Fröhlich
+
+1.3.1 (2026-10-05)
+------------------
+* fix that if no parameter is updated, the user callback is not called (`#383 <https://github.com/PickNikRobotics/generate_parameter_library/issues/383>`_)
+* Add <fmt/format.h> for fmt 11+ compatibility (`#379 <https://github.com/PickNikRobotics/generate_parameter_library/issues/379>`_)
+* Contributors: Dhruv Patel, Fabian Hirmann
+
+1.3.0 (2026-07-24)
+------------------
+* Use a shared symlinked parameter file in all examples (`#361 <https://github.com/PickNikRobotics/generate_parameter_library/issues/361>`_)
+* Fix floating_point_range numerical values (`#360 <https://github.com/PickNikRobotics/generate_parameter_library/issues/360>`_)
+* Contributors: Christoph Fröhlich
+
+1.2.0 (2026-06-09)
+------------------
+* Fix ParameterDescription of exclusive bounds (`#339 <https://github.com/PickNikRobotics/generate_parameter_library/issues/339>`_)
+* Contributors: Christoph Fröhlich
+
+1.1.0 (2026-05-14)
+------------------
+
+1.0.1 (2026-05-06)
+------------------
+
+1.0.0 (2026-04-22)
+------------------
+* Implement string_array_fixed_XX (`#341 <https://github.com/PickNikRobotics/generate_parameter_library/issues/341>`_)
+* Fix conflicting validators (`#336 <https://github.com/PickNikRobotics/generate_parameter_library/issues/336>`_)
+* Contributors: Christoph Fröhlich
+
+0.8.0 (2026-03-22)
+------------------
+* Fix nested mapped parameters map (`#306 <https://github.com/PickNikRobotics/generate_parameter_library/issues/306>`_)
+* Use libexpected-dev instead of tl_expected (`#322 <https://github.com/PickNikRobotics/generate_parameter_library/issues/322>`_)
+* Branch for rolling, add additional CI jobs and tests (`#314 <https://github.com/PickNikRobotics/generate_parameter_library/issues/314>`_)
+* Contributors: Christoph Fröhlich, Nick Laurenson
+
+0.7.0 (2026-02-22)
+------------------
+* Added missing gmock/gtest dependency (`#304 <https://github.com/PickNikRobotics/generate_parameter_library/issues/304>`_)
+* Move linters to pre-commit (`#298 <https://github.com/PickNikRobotics/generate_parameter_library/issues/298>`_)
+* Contributors: Alejandro Hernández Cordero, Christoph Fröhlich
+
+0.6.0 (2025-12-06)
+------------------
+* Update maintainers for GBP release team (`#282 <https://github.com/PickNikRobotics/generate_parameter_library/issues/282>`_)
+* Contributors: Nathan Brooks
+
+0.5.0 (2025-06-12)
+------------------
+* Add `try_update_params` method (`#260 <https://github.com/PickNikRobotics/generate_parameter_library/issues/260>`_)
+* Add user callback (`#250 <https://github.com/PickNikRobotics/generate_parameter_library/issues/250>`_)
+* Contributors: Nathan Brooks, Sai Kishor Kothakota, Yannick de Hoop
+
 0.4.0 (2025-01-13)
 ------------------
 * Change header install path (`#213 <https://github.com/PickNikRobotics/generate_parameter_library/issues/213>`_)

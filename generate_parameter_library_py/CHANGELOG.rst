@@ -6,6 +6,92 @@ Changelog for package generate_parameter_library_py
 ------------------
 * Greenroom Release
 
+1.4.0 (2026-11-17)
+------------------
+* Escape text in generated C++ and Python code (`#405 <https://github.com/ros-tooling/generate_parameter_library/issues/405>`_)
+* Install parameter definitions to share/<package>/parameter_definitions (`#419 <https://github.com/ros-tooling/generate_parameter_library/issues/419>`_)
+* Report wrong default_value types as definition errors (`#408 <https://github.com/ros-tooling/generate_parameter_library/issues/408>`_)
+* Validator: name nested sequences in array type errors (`#418 <https://github.com/ros-tooling/generate_parameter_library/issues/418>`_)
+* Validator: add --node to check only the node that loads the configs (`#416 <https://github.com/ros-tooling/generate_parameter_library/issues/416>`_)
+* Validator: merge several --config files like the parameter files of one node (`#413 <https://github.com/ros-tooling/generate_parameter_library/issues/413>`_)
+* Recognize a parameter by its type field, not by its first key (`#407 <https://github.com/ros-tooling/generate_parameter_library/issues/407>`_)
+* Remove dead code (`#412 <https://github.com/ros-tooling/generate_parameter_library/issues/412>`_)
+* Accept an output file name without a directory in the generators (`#409 <https://github.com/ros-tooling/generate_parameter_library/issues/409>`_)
+* Load parameter definitions with the safe YAML loader (`#406 <https://github.com/ros-tooling/generate_parameter_library/issues/406>`_)
+* Name the offending element and bound in element bound messages (`#410 <https://github.com/ros-tooling/generate_parameter_library/issues/410>`_)
+* Python install paths: clean up generated modules and extend CI coverage (`#400 <https://github.com/ros-tooling/generate_parameter_library/issues/400>`_)
+* Add a standalone configuration validator (`#312 <https://github.com/ros-tooling/generate_parameter_library/issues/312>`_) (`#388 <https://github.com/ros-tooling/generate_parameter_library/issues/388>`_)
+* Fix python install paths (`#393 <https://github.com/ros-tooling/generate_parameter_library/issues/393>`_)
+* Validate bound validators against parameter types (`#373 <https://github.com/ros-tooling/generate_parameter_library/issues/373>`_)
+* Validate fixed-size parameter defaults (`#374 <https://github.com/ros-tooling/generate_parameter_library/issues/374>`_)
+* Contributors: Christoph Fröhlich, Daniiiil1, Davide Faconti, Marq Rasmussen
+
+1.3.1 (2026-10-05)
+------------------
+* fix that if no parameter is updated, the user callback is not called (`#383 <https://github.com/PickNikRobotics/generate_parameter_library/issues/383>`_)
+* Contributors: Fabian Hirmann
+
+1.3.0 (2026-07-24)
+------------------
+* Accept quotes in description and additional constraints (`#357 <https://github.com/PickNikRobotics/generate_parameter_library/issues/357>`_)
+* Contributors: Hugal31
+
+1.2.0 (2026-06-09)
+------------------
+* Made fields in python structs assigned per-instance instead of at the class scope (`#351 <https://github.com/PickNikRobotics/generate_parameter_library/issues/351>`_)
+* Fix ParameterDescription of exclusive bounds (`#339 <https://github.com/PickNikRobotics/generate_parameter_library/issues/339>`_)
+* Contributors: Alex Navarro, Christoph Fröhlich
+
+1.1.0 (2026-05-14)
+------------------
+
+1.0.1 (2026-05-06)
+------------------
+
+1.0.0 (2026-04-22)
+------------------
+* Fix markdown generation for bounds/element-bounds (`#337 <https://github.com/PickNikRobotics/generate_parameter_library/issues/337>`_)
+* Generate markdown documentation also for none type (`#345 <https://github.com/PickNikRobotics/generate_parameter_library/issues/345>`_)
+* Implement string_array_fixed_XX (`#341 <https://github.com/PickNikRobotics/generate_parameter_library/issues/341>`_)
+* Fix conflicting validators (`#336 <https://github.com/PickNikRobotics/generate_parameter_library/issues/336>`_)
+* Fix rst syntax parsing in parameter description (`#338 <https://github.com/PickNikRobotics/generate_parameter_library/issues/338>`_)
+* Remove deprecated parameter_traits (`#294 <https://github.com/PickNikRobotics/generate_parameter_library/issues/294>`_) (`#330 <https://github.com/PickNikRobotics/generate_parameter_library/issues/330>`_)
+* Contributors: Christoph Fröhlich, Mat198
+
+0.8.0 (2026-03-22)
+------------------
+* Fix nested mappings double dot bug (`#329 <https://github.com/PickNikRobotics/generate_parameter_library/issues/329>`_)
+  Co-authored-by: Nathan <50861188+natrad100@users.noreply.github.com>
+* Fix nested mapped parameters map (`#306 <https://github.com/PickNikRobotics/generate_parameter_library/issues/306>`_)
+* Remove unused variables in pytest (`#317 <https://github.com/PickNikRobotics/generate_parameter_library/issues/317>`_)
+* Contributors: Christoph Fröhlich, Nick Laurenson
+
+0.7.0 (2026-02-22)
+------------------
+* Deprecate parameter_traits package and header file (`#297 <https://github.com/PickNikRobotics/generate_parameter_library/issues/297>`_)
+* Move linters to pre-commit (`#298 <https://github.com/PickNikRobotics/generate_parameter_library/issues/298>`_)
+* Contributors: Christoph Fröhlich
+
+0.6.0 (2025-12-06)
+------------------
+* Use templated NodeT in c++ constructor  (`#274 <https://github.com/PickNikRobotics/generate_parameter_library/issues/274>`_)
+* Update pre-commit hooks (`#288 <https://github.com/PickNikRobotics/generate_parameter_library/issues/288>`_)
+* Improve logging message when a parameter is not set (`#279 <https://github.com/PickNikRobotics/generate_parameter_library/issues/279>`_)
+* Account for nested map params (`#277 <https://github.com/PickNikRobotics/generate_parameter_library/issues/277>`_) (`#280 <https://github.com/PickNikRobotics/generate_parameter_library/issues/280>`_)
+* Update maintainers for GBP release team (`#282 <https://github.com/PickNikRobotics/generate_parameter_library/issues/282>`_)
+* fix setuptools deprecations (`#268 <https://github.com/PickNikRobotics/generate_parameter_library/issues/268>`_)
+* Contributors: Ander González Tomé, Christoph Fröhlich, Gaël Écorchard, Nathan Brooks, Russ, mosfet80
+
+0.5.0 (2025-06-12)
+------------------
+* Add `try_update_params` method (`#260 <https://github.com/PickNikRobotics/generate_parameter_library/issues/260>`_)
+* Fix ros2_controllers issue`#1740 <https://github.com/PickNikRobotics/generate_parameter_library/issues/1740>`_ -Wreorder fix (`#264 <https://github.com/PickNikRobotics/generate_parameter_library/issues/264>`_)
+* No need to default-construct logger in the declaration (`#252 <https://github.com/PickNikRobotics/generate_parameter_library/issues/252>`_)
+* Add user callback python (`#254 <https://github.com/PickNikRobotics/generate_parameter_library/issues/254>`_)
+* Add user callback (`#250 <https://github.com/PickNikRobotics/generate_parameter_library/issues/250>`_)
+* Fix merge install for python packages (`#241 <https://github.com/PickNikRobotics/generate_parameter_library/issues/241>`_)
+* Contributors: Darren Tsai, Dimitri Decious, Nathan Brooks, Sai Kishor Kothakota, Tim Clephas, Yannick de Hoop
+
 0.4.0 (2025-01-13)
 ------------------
 * Unit test friendly folder structure for Python examples (`#237 <https://github.com/PickNikRobotics/generate_parameter_library/issues/237>`_)

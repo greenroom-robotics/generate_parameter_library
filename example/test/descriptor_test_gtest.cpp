@@ -29,12 +29,12 @@
 // Author: Chance Cardona
 //
 
+#include <limits>
+#include <memory>
+
 #include "generate_parameter_library_example/admittance_controller_parameters.hpp"
 #include "gtest/gtest.h"
 #include "rclcpp/rclcpp.hpp"
-
-#include <limits>
-#include <memory>
 
 class DescriptorTest : public ::testing::Test {
  public:
@@ -74,7 +74,7 @@ TEST_F(DescriptorTest, check_integer_descriptors) {
 TEST_F(DescriptorTest, check_lower_upper_bounds) {
   EXPECT_EQ(descriptors_[2].floating_point_range.at(0).from_value, 0.0001);
   EXPECT_EQ(descriptors_[2].floating_point_range.at(0).to_value,
-            std::numeric_limits<double>::max());
+            std::numeric_limits<double>::infinity());
 }
 
 TEST_F(DescriptorTest, check_lt_eq) {
@@ -84,7 +84,7 @@ TEST_F(DescriptorTest, check_lt_eq) {
 }
 
 TEST_F(DescriptorTest, check_gt) {
-  EXPECT_EQ(descriptors_[4].integer_range.at(0).from_value, 15);
+  EXPECT_EQ(descriptors_[4].integer_range.at(0).from_value, 16);
   EXPECT_EQ(descriptors_[4].integer_range.at(0).to_value,
             std::numeric_limits<int64_t>::max());
 }

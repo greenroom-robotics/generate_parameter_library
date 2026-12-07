@@ -2,6 +2,53 @@
 Changelog for package cmake_generate_parameter_module_example
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+1.4.0 (2026-11-17)
+------------------
+* Install parameter definitions to share/<package>/parameter_definitions (`#419 <https://github.com/ros-tooling/generate_parameter_library/issues/419>`_)
+* Name the offending element and bound in element bound messages (`#410 <https://github.com/ros-tooling/generate_parameter_library/issues/410>`_)
+* Add tests for cmake_python example (`#398 <https://github.com/ros-tooling/generate_parameter_library/issues/398>`_)
+* Validate example configs with the standalone validator in CI (`#401 <https://github.com/ros-tooling/generate_parameter_library/issues/401>`_)
+* Contributors: Christoph Fröhlich
+
+1.3.1 (2026-10-05)
+------------------
+
+1.3.0 (2026-07-24)
+------------------
+* Use a shared symlinked parameter file in all examples (`#361 <https://github.com/PickNikRobotics/generate_parameter_library/issues/361>`_)
+* Contributors: Christoph Fröhlich
+
+1.2.0 (2026-06-09)
+------------------
+
+1.1.0 (2026-05-14)
+------------------
+
+1.0.1 (2026-05-06)
+------------------
+
+1.0.0 (2026-04-22)
+------------------
+
+0.8.0 (2026-03-22)
+------------------
+
+0.7.0 (2026-02-22)
+------------------
+* Move linters to pre-commit (`#298 <https://github.com/PickNikRobotics/generate_parameter_library/issues/298>`_)
+* Contributors: Christoph Fröhlich
+
+0.6.0 (2025-12-06)
+------------------
+* Update pre-commit hooks (`#288 <https://github.com/PickNikRobotics/generate_parameter_library/issues/288>`_)
+* Update maintainers for GBP release team (`#282 <https://github.com/PickNikRobotics/generate_parameter_library/issues/282>`_)
+* Contributors: Christoph Fröhlich, Nathan Brooks
+
+0.5.0 (2025-06-12)
+------------------
+* Add user callback python (`#254 <https://github.com/PickNikRobotics/generate_parameter_library/issues/254>`_)
+* Contributors: Nathan Brooks, Yannick de Hoop
+
 0.4.0 (2025-01-13)
 ------------------
 
