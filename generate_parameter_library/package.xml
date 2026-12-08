@@ -22,6 +22,8 @@
   <build_export_depend>generate_parameter_library_runtime_cpp</build_export_depend>
   <exec_depend>generate_parameter_library_runtime_cpp</exec_depend>
   <exec_depend>generate_parameter_library_runtime_py</exec_depend>
+  <build_export_depend>parameter_traits</build_export_depend>
+  <exec_depend>parameter_traits</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
