@@ -1,0 +1,7 @@
+std_expected_validation:
+  even_number:
+    type: int
+    default_value: 2
+    description: "Validated by a validator returning std::expected."
+    validation:
+      "std_expected_validators::is_even": null

@@ -417,7 +417,9 @@ Note: `lt<>`, `gt<>`, `lt_eq<>`, or `gt_eq<>` cannot be used together with `boun
 Note: `element_bounds<>` cannot be mixed with `lower_element_bounds<>` or `upper_element_bounds<>`.
 
 ### Custom validator functions
-Validators are functions that return a `tl::expected<void, std::string>` type and accept a `rclcpp::Parameter const&` as their first argument and any number of arguments after that can be specified in YAML.
+Validators are functions that accept a `rclcpp::Parameter const&` as their first argument. Any number of arguments after that can be specified in YAML.
+A validator returns `tl::expected<void, std::string>` or `std::expected<void, std::string>`. `std::expected` needs C++23.
+Any other type works if it converts to `bool` and its `error()` converts to `std::string`.
 Validators are C++ functions defined in a header file similar to the example shown below.
 
 Here is an example custom validator.
