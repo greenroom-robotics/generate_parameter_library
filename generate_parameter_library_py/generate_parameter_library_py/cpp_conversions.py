@@ -129,7 +129,11 @@ class CPPConversions:
 
     @typechecked
     def update_parameter_fail_validation(self) -> str:
-        return 'return rsl::to_parameter_result_msg(validation_result);'
+        return (
+            'return rcl_interfaces::msg::SetParametersResult()'
+            '.set__successful(false)'
+            '.set__reason(std::string(validation_result.error()));'
+        )
 
     @typechecked
     def update_parameter_pass_validation(self) -> str:
