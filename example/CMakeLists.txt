@@ -19,6 +19,11 @@ generate_parameter_library(admittance_controller_parameters
   include/generate_parameter_library_example/example_validators.hpp
 )
 
+generate_parameter_library(std_expected_parameters
+  src/std_expected_parameters.yaml
+  include/generate_parameter_library_example/std_expected_validators.hpp
+)
+
 add_library(minimal_publisher SHARED
   src/minimal_publisher.cpp
 )
@@ -60,6 +65,19 @@ if(BUILD_TESTING)
   ament_add_gmock(test_params_consistency test/test_params_consistency.cpp)
   target_include_directories(test_params_consistency PRIVATE include)
   target_link_libraries(test_params_consistency admittance_controller_parameters rclcpp::rclcpp)
+
+  # test_std_expected_validators - needs a C++23 standard library for std::expected
+  include(CheckCXXSourceCompiles)
+  set(CMAKE_REQUIRED_FLAGS -std=c++23)
+  check_cxx_source_compiles("#include <expected>
+    int main() { std::expected<void, int> e; return e.has_value() ? 0 : 1; }"
+    HAS_STD_EXPECTED)
+  unset(CMAKE_REQUIRED_FLAGS)
+  if(HAS_STD_EXPECTED)
+    ament_add_gmock(test_std_expected_validators test/test_std_expected_validators.cpp)
+    target_compile_features(test_std_expected_validators PRIVATE cxx_std_23)
+    target_link_libraries(test_std_expected_validators std_expected_parameters rclcpp::rclcpp)
+  endif()
 
   find_package(launch_testing_ament_cmake REQUIRED)
   add_launch_test(test/launch.test.py
